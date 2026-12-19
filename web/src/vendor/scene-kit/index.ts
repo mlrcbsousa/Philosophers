@@ -96,7 +96,7 @@ export function createStage(o: StageOptions): Stage {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (!running) return;
-    controls?.update();
+    if (controls?.enabled) controls.update(); // disabled controls leave the camera to the demo
     for (const f of frames) f(dt, now / 1000);
     if (o.onDemand && !dirty) return;
     dirty = false;
