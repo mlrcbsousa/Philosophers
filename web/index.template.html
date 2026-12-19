@@ -57,6 +57,9 @@
   #error { color: var(--err); font: 13px var(--mono); min-height: 1em; margin: 0; }
   .stage { display: grid; gap: 16px; }
   .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--muted); }
+  .viewbar { display: flex; justify-content: flex-end; margin: -4px 0 4px; }
+  #table3d { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; touch-action: none; }
+  #table3d[hidden] { display: none; }
   #table { width: 100%; max-width: 420px; margin: 0 auto; display: block; aspect-ratio: 1; }
   #table .p circle { stroke: var(--fg); stroke-width: 1.5; }
   #table text { font: 600 12px var(--mono); fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
@@ -75,7 +78,7 @@
   #log li.died { color: var(--err); font-weight: 600; }
   footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
   footer a { color: inherit; }
-  @media (min-width: 900px) { .stage { grid-template-columns: 380px 1fr; align-items: start; } }
+  @media (min-width: 900px) { .stage { grid-template-columns: 380px 1fr; align-items: start; } body[data-view="3d"] .stage { grid-template-columns: 1fr 1fr; } }
   /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
   @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
 </style>
@@ -106,7 +109,9 @@
   <p id="verdict" aria-live="polite"></p>
   <div class="stage">
     <section class="card" aria-label="Table">
+      <div class="viewbar"><button data-view3d aria-pressed="false" title="Show the table in 3D">3D</button></div>
       <svg id="table" viewBox="-160 -160 320 320" role="img" aria-label="The table"></svg>
+      <canvas id="table3d" hidden aria-label="The table in 3D: drag to turn, pinch to zoom"></canvas>
       <p class="legend"><span><i class="s-eating"></i>eating</span><span><i class="s-sleeping"></i>sleeping</span><span><i class="s-thinking"></i>thinking</span><span><i class="s-waiting"></i>waiting for a fork</span><span><i class="s-dead"></i>died</span></p>
     </section>
     <section class="card" aria-label="Timeline">
