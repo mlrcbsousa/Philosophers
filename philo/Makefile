@@ -38,13 +38,17 @@ style:
 			-norminette $$( find . -type f \( -name "*.c" -or -name "*.h" \) )
 
 test:		${NAME}
-			-./tests.sh
+			python3 tests/check.py ./${NAME}
+
+tsan:
+			${CC} ${CFLAGS} -g -fsanitize=thread ${INC} ${SRC} -o ${NAME}_tsan
+			TSAN_OPTIONS=halt_on_error=1 python3 tests/check.py ./${NAME}_tsan
 
 clean:
 			${RM} ${OBJ}
 
 fclean:		clean
-			${RM} ${NAME}
+			${RM} ${NAME} ${NAME}_tsan
 
 re: 		fclean all
 
@@ -53,4 +57,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus
+.PHONY : 	all clean fclean re style test tsan debug

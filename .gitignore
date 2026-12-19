@@ -54,3 +54,7 @@ dkms.conf
 .vscode/
 philo/philo
 *.pdf
+philo/philo_tsan
+philo/tests/__pycache__/
+site/
+.serve/
