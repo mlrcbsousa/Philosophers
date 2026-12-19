@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dining philosophers visualiser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="Seat up to 200 philosophers around a table with one fork between each pair, set how long they take to eat, sleep and starve, and watch who eats, who waits and whether anyone dies.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="philosophers · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="Dining philosophers visualiser">
+<meta property="og:description" content="Threads, mutexes and a deadline: watch philosophers share forks, and see exactly when one starves.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dining philosophers visualiser: a round table with forks, and a timeline of eating, sleeping and thinking">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dining philosophers visualiser">
+<meta name="twitter:description" content="Share forks, eat on time, or starve. Watch it happen.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="A visualiser of the dining philosophers: parameters like the program arguments, presets for the classic cases, a round table showing who holds which fork, a timeline per philosopher, the program log, and the moment of death.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --ok: #1b7a3a;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --ok: #6fd38f; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav.top { display: flex; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--fg); } button:disabled { opacity: .5; cursor: default; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 16px; }
+  h1 { font: 600 clamp(24px, 6vw, 36px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 4px 0 0; }
+  .lead { color: var(--muted-fg); margin: 0; max-width: 62ch; }
+  .params { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .params label { display: grid; gap: 4px; font: 12px var(--mono); color: var(--muted-fg); }
+  input { font: 16px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; width: 100%; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  input[type=range] { padding: 0; border: 0; accent-color: var(--accent); min-height: 40px; }
+  .presets, .play { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .presets span, .play label { font: 12px var(--mono); color: var(--muted-fg); }
+  .play label { display: flex; gap: 8px; align-items: center; flex: 1 1 220px; }
+  .primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  #error { color: var(--err); font: 13px var(--mono); min-height: 1em; margin: 0; }
+  .stage { display: grid; gap: 16px; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--muted); }
+  #table { width: 100%; max-width: 420px; margin: 0 auto; display: block; aspect-ratio: 1; }
+  #table .p circle { stroke: var(--fg); stroke-width: 1.5; }
+  #table text { font: 600 12px var(--mono); fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  #table .fork { stroke: var(--faint); stroke-width: 4; stroke-linecap: round; }
+  #table .fork.held { stroke: var(--accent); }
+  #table .clock { font: 600 22px var(--mono); }
+  .s-eating { fill: #f2b84b; } .s-sleeping { fill: #8fb3ff; } .s-thinking { fill: #d9d9d2; } .s-waiting { fill: #f3c6c1; } .s-start { fill: #e2e2dc; } .s-done { fill: #9ad3a8; } .s-dead { fill: #e05a4f; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 12px var(--mono); color: var(--muted-fg); margin: 8px 0 0; justify-content: center; }
+  .legend i.s-eating { background: #f2b84b; } .legend i.s-sleeping { background: #8fb3ff; } .legend i.s-thinking { background: #d9d9d2; } .legend i.s-waiting { background: #f3c6c1; } .legend i.s-done { background: #9ad3a8; } .legend i.s-dead { background: #e05a4f; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--fg); vertical-align: -1px; margin-right: 4px; }
+  #timeline { width: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+  .tl-wrap { max-height: 360px; overflow-y: auto; }
+  #verdict { font: 600 15px var(--mono); margin: 0; }
+  #verdict.dead { color: var(--err); } #verdict.ok { color: var(--ok); }
+  #log { font: 13px/1.6 var(--mono); margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; }
+  #log li.died { color: var(--err); font-weight: 600; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  @media (min-width: 900px) { .stage { grid-template-columns: 380px 1fr; align-items: start; } }
+  /* iOS zooms into any focused field under 16px and the page stays zoomed: keep fields at 16px on touch screens. */
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> philosophers <span class="path">~/visualiser</span></span>
+  <nav class="top"><button data-share title="Copy a link to these arguments">Share</button><a class="btn" href="../">Docs</a></nav>
+</header>
+<main>
+  <div><h1>Forks, deadlines, threads</h1>
+  <p class="lead">Each philosopher is a thread. Between every two there is one fork, a mutex, and eating takes two. Set the arguments as you would for <code>./philo</code> and watch who eats, who waits, and whether anyone starves.</p></div>
+  <form id="args" class="params" aria-label="Program arguments">
+    <label>philosophers<input id="n" type="number" min="1" max="200" inputmode="numeric"></label>
+    <label>time_to_die (ms)<input id="die" type="number" min="0" inputmode="numeric"></label>
+    <label>time_to_eat (ms)<input id="eat" type="number" min="0" inputmode="numeric"></label>
+    <label>time_to_sleep (ms)<input id="sleep" type="number" min="0" inputmode="numeric"></label>
+    <label>meals (optional)<input id="must" type="number" min="1" inputmode="numeric" placeholder="none"></label>
+  </form>
+  <div class="presets" aria-label="Presets"><span>try</span></div>
+  <p id="error" role="alert"></p>
+  <div class="play">
+    <button class="primary" data-play>Play</button>
+    <button data-restart>Restart</button>
+    <label>time<input id="scrub" type="range" min="0" value="0" aria-label="Time"></label>
+    <label style="flex:0 1 160px">speed<input id="speed" type="range" min="0" max="6" value="3" aria-label="Speed"></label>
+  </div>
+  <p id="verdict" aria-live="polite"></p>
+  <div class="stage">
+    <section class="card" aria-label="Table">
+      <svg id="table" viewBox="-160 -160 320 320" role="img" aria-label="The table"></svg>
+      <p class="legend"><span><i class="s-eating"></i>eating</span><span><i class="s-sleeping"></i>sleeping</span><span><i class="s-thinking"></i>thinking</span><span><i class="s-waiting"></i>waiting for a fork</span><span><i class="s-dead"></i>died</span></p>
+    </section>
+    <section class="card" aria-label="Timeline">
+      <div class="tl-wrap"><canvas id="timeline" aria-label="Timeline: one lane per philosopher"></canvas></div>
+    </section>
+  </div>
+  <section class="card" aria-label="Program output"><ol id="log"></ol></section>
+</main>
+<footer><span>A TypeScript model of the C program's rules, millisecond by millisecond</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/philosophers">source</a></span></footer>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

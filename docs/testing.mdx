@@ -1,0 +1,42 @@
+---
+title: Testing
+description: A checker that runs the classic cases and reads the log, the same checks under ThreadSanitizer, and the visualiser's model held to the same rules.
+---
+
+```bash
+make test     # philo/tests/check.py on the classic cases
+make tsan     # the same, on a ThreadSanitizer build: any data race or lock problem fails
+```
+
+## Reading the log: `philo/tests/check.py`
+
+Threads make the output different on every run, so the checker doesn't compare it with a
+fixed text. It runs `./philo` and checks rules that must hold on every run:
+
+- every line is `<ms> <id> <action>`, with a known action and a valid philosopher
+- timestamps never go backwards
+- nothing is printed after `died`
+- two neighbours never eat at the same time (they share a fork)
+- nobody eats later than `time_to_die` after their last meal
+- a death is printed between 0 and 10 ms after its deadline
+- the cases that should not die don't, within 4 s
+- with a meal count, everyone eats enough and the program stops by itself
+
+It also runs bad arguments (none, too few, too many, letters, negative, zero, above
+`INT_MAX`) and expects `Error` and no crash.
+
+Like a referee watching a replay: the referee doesn't know which play will happen, only the
+rules every play must follow.
+
+## ThreadSanitizer
+
+`make tsan` builds with `-fsanitize=thread` and runs the same checks. ThreadSanitizer reports
+data races (a variable read by one thread while another writes it without a lock), unlocks of
+mutexes that are not held, and lock-order cycles that can deadlock. The checker fails on any
+report.
+
+## The visualiser's model
+
+The [visualiser](/web/)'s Playwright tests run the TypeScript model on the classic cases and
+150 random argument sets with the same checks: on-time deaths, no shared forks, meal counts,
+nothing after a death.

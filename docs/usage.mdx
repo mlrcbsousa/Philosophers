@@ -1,0 +1,50 @@
+---
+title: Usage
+description: The four or five arguments, the log format, and what each classic case should do, from a lone philosopher to two hundred.
+---
+
+```bash
+./philo/philo number_of_philosophers time_to_die time_to_eat time_to_sleep [meals]
+```
+
+| Argument | Meaning |
+|----------|---------|
+| `number_of_philosophers` | how many sit at the table, and how many forks there are |
+| `time_to_die` | ms a philosopher can go from the start of their last meal (or the start) before dying |
+| `time_to_eat` | ms a meal takes, holding two forks |
+| `time_to_sleep` | ms of sleep after eating |
+| `meals` | optional: stop once every philosopher has eaten this many times |
+
+Every argument must be a positive whole number; anything else prints `Error`.
+
+## The log
+
+Each line is `<ms since start> <philosopher> <action>`:
+
+```text
+0 2 has taken a fork
+0 2 has taken a fork
+0 2 is eating
+200 2 is sleeping
+400 2 is thinking
+311 1 died
+```
+
+After a death nothing else is printed. With a meal count the program prints
+`5 philosophers have eaten 7 time(s)` and stops.
+
+## The classic cases
+
+| Command | Expected |
+|---------|----------|
+| `1 800 200 200` | takes one fork, cannot take a second, dies at 801 |
+| `5 800 200 200` | nobody dies |
+| `5 800 200 200 7` | everyone eats 7 times, then the program stops |
+| `4 410 200 200` | nobody dies |
+| `4 310 200 100` | one philosopher dies at 311 |
+
+A death must be printed within 10 ms of the moment it happened.
+
+Think of a dinner where every guest shares chopsticks with both neighbours: if everyone grabs
+their left one at the same moment, nobody can eat. A house rule, "always pick up the
+lower-numbered chopstick first", is what keeps the table moving.
