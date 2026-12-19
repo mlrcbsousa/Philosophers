@@ -4,7 +4,7 @@
 // Sleeping: head down, eyes shut. Thinking: hand on chin. Waiting: hands out.
 // Dead: head down, grey. Built from three.js geometry only (no files, no network).
 import * as THREE from "three";
-import { createStage, webglAvailable, type Stage } from "./vendor/scene-kit/index";
+import { createKit, webglAvailable, type Kit } from "./vendor/scene-kit/index";
 
 export type View = { n: number; states: string[]; holders: (number | null)[]; now: number };
 
@@ -120,13 +120,23 @@ function pose(p: Person, state: string, t: number, phase: number) {
   p.skin.color.setHex(state === "dead" ? 0x9a9a9a : p.skin.userData.base ?? (p.skin.userData.base = p.skin.color.getHex()));
 }
 
-export function mount(canvas: HTMLCanvasElement) {
+// Put the camera on `dir` from `centre`, far enough to see a sphere of `radius`.
+function aim(kit: Kit, centre: THREE.Vector3, radius: number, dir: THREE.Vector3) {
+  const c = kit.camera, v = (c.fov * Math.PI) / 360, h = Math.atan(Math.tan(v) * c.aspect);
+  const dist = (radius * 1.1) / Math.sin(Math.min(v, h));
+  c.position.copy(centre).add(dir.clone().normalize().multiplyScalar(dist));
+  c.lookAt(centre);
+  kit.controls?.target.copy(centre);
+  kit.controls?.update();
+}
+
+export function mount(host: HTMLElement) {
   if (!webglAvailable()) return null;
-  const stage: Stage = createStage({ canvas, background: 0x14120f });
+  const stage: Kit = createKit({ host, background: 0x14120f, fov: 45, orbit: { target: new THREE.Vector3(0, 1.1, 0), minDistance: 2, maxDistance: 40 } });
   const { scene } = stage;
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a2018, 1.1));
   const lamp = new THREE.SpotLight(0xffe2b0, 60, 0, Math.PI / 4, 0.5, 1.6);
-  lamp.position.set(0, 7, 0); lamp.castShadow = stage.quality === "high"; lamp.shadow.mapSize.set(1024, 1024);
+  lamp.position.set(0, 7, 0); lamp.castShadow = stage.budget.shadows; lamp.shadow.mapSize.set(1024, 1024);
   scene.add(lamp, lamp.target);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: 0x2a221b, roughness: 0.95 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -180,12 +190,14 @@ export function mount(canvas: HTMLCanvasElement) {
       f.position.copy(f.userData.rest.pos); f.rotation.y = f.userData.rest.rot;
       world.add(f); forks.push(f);
     }
-    stage.frame(new THREE.Vector3(0, 1.1, 0), R + 1.2, new THREE.Vector3(0, 1.1, 1));
+    aim(stage, new THREE.Vector3(0, 1.1, 0), R + 1.2, new THREE.Vector3(0, 1.1, 1));
   }
 
   const tmp = new THREE.Vector3();
-  stage.onFrame((_dt, t) => {
-    if (!view) return;
+  let t = 0;
+  stage.animate((dt) => {
+    t += dt;
+    if (!view) return true;
     const shown = Math.min(view.n, MAX);
     people.forEach((p, i) => pose(p, view!.states[i] ?? "start", t, i * 1.7));
     people.forEach((p, i) => p.robe.color.lerp(new THREE.Color(STATE[view!.states[i]] ?? STATE.start), 0.15));
@@ -206,11 +218,12 @@ export function mount(canvas: HTMLCanvasElement) {
       f.rotation.z += (Math.PI / 2.5 - f.rotation.z) * 0.2;
       f.material = forkHeld;
     });
+    return true; // people breathe and eat: keep drawing while the view is open
   });
 
   return {
-    update(v: View) { if (v.n !== built) build(v.n); view = v; stage.invalidate(); },
-    renderNow: () => stage.renderNow(),
+    update(v: View) { if (v.n !== built) build(v.n); view = v; },
+    renderNow: () => stage.render(),
     dispose: () => stage.dispose(),
     get limited() { return built > MAX; },
   };

@@ -58,7 +58,7 @@
   .stage { display: grid; gap: 16px; }
   .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--muted); }
   .viewbar { display: flex; justify-content: flex-end; margin: -4px 0 4px; }
-  #table3d { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; touch-action: none; }
+  #table3d { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; overflow: hidden; touch-action: none; }
   #table3d[hidden] { display: none; }
   #table { width: 100%; max-width: 420px; margin: 0 auto; display: block; aspect-ratio: 1; }
   #table .p circle { stroke: var(--fg); stroke-width: 1.5; }
@@ -111,7 +111,7 @@
     <section class="card" aria-label="Table">
       <div class="viewbar"><button data-view3d aria-pressed="false" title="Show the table in 3D">3D</button></div>
       <svg id="table" viewBox="-160 -160 320 320" role="img" aria-label="The table"></svg>
-      <canvas id="table3d" hidden aria-label="The table in 3D: drag to turn, pinch to zoom"></canvas>
+      <div id="table3d" hidden role="img" aria-label="The table in 3D: drag to turn, pinch to zoom"></div>
       <p class="legend"><span><i class="s-eating"></i>eating</span><span><i class="s-sleeping"></i>sleeping</span><span><i class="s-thinking"></i>thinking</span><span><i class="s-waiting"></i>waiting for a fork</span><span><i class="s-dead"></i>died</span></p>
     </section>
     <section class="card" aria-label="Timeline">

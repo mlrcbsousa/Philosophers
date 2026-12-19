@@ -2,6 +2,7 @@
 // (who holds which fork) and a timeline (one lane per philosopher), with the
 // program's log up to the current moment. Playback scrubs through the run.
 import { check, simulate, validate, type Params, type Result, type State } from "./sim";
+import { loadScript } from "./vendor/scene-kit/load";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const SVG = "http://www.w3.org/2000/svg";
@@ -104,7 +105,7 @@ function stateAt(id: number, t: number): State {
 type Table3D = { update(v: { n: number; states: string[]; holders: (number | null)[]; now: number }): void; dispose(): void; renderNow(): void; readonly limited: boolean };
 let t3d: Table3D | null = null;
 const viewBtn = $<HTMLButtonElement>("[data-view3d]");
-const canvas3d = $<HTMLCanvasElement>("#table3d");
+const canvas3d = $<HTMLElement>("#table3d");
 function forkHolders(states: State[]): (number | null)[] {
   const n = states.length;
   return states.map((_, i) => {
@@ -112,15 +113,12 @@ function forkHolders(states: State[]): (number | null)[] {
     return states[i] === "eating" ? k : n > 1 && states[prev - 1] === "eating" ? prev : null;
   });
 }
-function load3d(): Promise<void> {
-  if ((globalThis as { philo3d?: unknown }).philo3d) return Promise.resolve();
-  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = "table3d.js"; s.onload = () => ok(); s.onerror = () => fail(new Error("3D view failed to load")); document.head.append(s); });
-}
+const load3d = () => loadScript("table3d.js");
 async function setView3d(on: boolean) {
   if (on && !t3d) {
     viewBtn.disabled = true; viewBtn.textContent = "Loading 3D…";
     try { await load3d(); } catch { viewBtn.disabled = false; viewBtn.textContent = "3D"; return; }
-    const m = (globalThis as unknown as { philo3d: { mount(c: HTMLCanvasElement): Table3D | null } }).philo3d;
+    const m = (globalThis as unknown as { philo3d: { mount(c: HTMLElement): Table3D | null } }).philo3d;
     canvas3d.hidden = false;
     t3d = m.mount(canvas3d);
     viewBtn.disabled = false;
