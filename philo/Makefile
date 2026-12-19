@@ -17,12 +17,9 @@ INC		= -Iinclude
 OBJ		= ${SRC:.c=.o}
 SRC		= 	philo.c \
 			routine.c \
-			lib/ft_atoi.c \
 			lib/ft_isdigit.c \
 			lib/ft_isnumber_u.c \
-			lib/ft_isspace.c \
-			lib/ft_timenow.c \
-			lib/ft_usleep.c
+			lib/ft_timenow.c
 
 NAME	= philo
 
@@ -38,13 +35,17 @@ style:
 			-norminette $$( find . -type f \( -name "*.c" -or -name "*.h" \) )
 
 test:		${NAME}
-			-./tests.sh
+			python3 tests/check.py ./${NAME}
+
+tsan:
+			${CC} ${CFLAGS} -g -fsanitize=thread ${INC} ${SRC} -o ${NAME}_tsan
+			TSAN_OPTIONS=halt_on_error=1 python3 tests/check.py ./${NAME}_tsan
 
 clean:
 			${RM} ${OBJ}
 
 fclean:		clean
-			${RM} ${NAME}
+			${RM} ${NAME} ${NAME}_tsan
 
 re: 		fclean all
 
@@ -53,4 +54,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus
+.PHONY : 	all clean fclean re style test tsan debug

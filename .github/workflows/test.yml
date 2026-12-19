@@ -1,0 +1,20 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install norminette
+        run: pip install norminette
+      - name: Style
+        run: norminette philo
+      - name: Build
+        run: make -C philo
+      - name: Log checks (errors, deaths on time, neighbours never share a fork, meal counts)
+        run: make -C philo test
+      - name: Same checks under ThreadSanitizer
+        run: make -C philo tsan
