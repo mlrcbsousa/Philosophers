@@ -1,0 +1,52 @@
+---
+title: How it works
+description: One thread per philosopher, one mutex per fork taken lowest number first, and the main thread as the monitor that spots starvation and ends the run.
+---
+
+```mermaid
+flowchart LR
+  M["main thread: monitor"] -->|creates| P["philosopher thread × n"]
+  P --> F["take the lower fork, then the higher"]
+  F --> E["eat time_to_eat"] --> S["forks down, sleep"] --> T["think"] --> F
+  M -->|"now - last meal > time_to_die"| D["print died, stop"]
+  M -->|"everyone ate enough"| X["print the total, stop"]
+```
+
+## Forks are mutexes
+
+Philosopher `i` sits between fork `i` and fork `i + 1` (the last one wraps to fork 1).
+Eating means locking both, so neighbours can never eat at the same time.
+
+Each philosopher takes the **lower-numbered fork first**. If everyone took "left, then
+right", all could hold one fork and wait forever for the other: a cycle. With a fixed order,
+the last philosopher reaches for fork 1 first, like everyone's neighbour, so a cycle can't
+form. Even-numbered philosophers also start `time_to_eat / 2` ms late so the first meals don't
+all collide.
+
+With one philosopher both forks are the same mutex: it takes it, never gets a second, and the
+monitor reports the death.
+
+## Thinking as a pause
+
+With an even number of philosophers, pairs take turns naturally. With an odd number, one
+philosopher always waits, and a fast one could grab the forks again before its hungrier
+neighbour. So with an odd count, thinking lasts `2 × time_to_eat − time_to_sleep` ms (at least
+0), which leaves the forks to the neighbour.
+
+## The monitor
+
+The main thread starts every philosopher, then loops every half millisecond over all of them:
+
+- `now − last meal > time_to_die`: print `died`, set the stop flag
+- with a meal count, if everyone has eaten enough: print `N philosophers have eaten M time(s)`,
+  set the stop flag
+
+Each philosopher's `last_meal` and meal count sit behind its own mutex; the eating timestamp is
+taken once and used for both the log line and `last_meal`, so they always agree. After a stop
+the main thread joins every philosopher thread and frees the memory.
+
+## Printing and the stop flag
+
+One mutex guards the stop flag and every `printf`, so lines never interleave, timestamps never
+go back, and nothing is printed after a death. Sleeping is a loop of short `usleep` calls
+that checks the clock and the stop flag, so a philosopher wakes up as soon as the run ends.

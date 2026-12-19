@@ -1,0 +1,35 @@
+---
+title: Visualiser
+description: A round table and a timeline in the browser. A millisecond-by-millisecond TypeScript model of the program's rules, with presets for the classic cases.
+---
+
+[Open the visualiser](demo/). Type the arguments as you would for `./philo`, or press a preset
+like `4 310 200 100`. **Play** runs the table; the time slider and the timeline scrub through
+it.
+
+- The **table** shows each philosopher's state and which forks are in use. A fork leans
+  toward whoever holds it.
+- The **timeline** has one lane per philosopher: yellow for eating, blue for sleeping, grey
+  for thinking, pink for waiting for a fork, red for death.
+- The **log** prints the same lines as the program, up to the current moment.
+- **Share** copies a link with your arguments.
+
+<ButtonLink href="demo/">Open the visualiser</ButtonLink>
+
+## A model, not the C
+
+Threads can't be replayed: the same arguments give slightly different runs each time. The
+visualiser instead steps a model of the program's rules one millisecond at a time:
+
+- philosopher `i` takes the lower of fork `i` and fork `i % n + 1` first; even ids start
+  `time_to_eat / 2` ms late
+- a fork goes to whoever asked for it first
+- after eating: forks down, sleep, think (`2 × time_to_eat − time_to_sleep` ms with an odd
+  count), ask again
+- a philosopher dies when `now − last meal > time_to_die`
+
+The real program and the model agree on the classic cases: `4 310 200 100` dies at 311 ms,
+`1 800 200 200` at 801 ms.
+
+So each run is repeatable, and what you see is what the C would do on an ideal machine with
+no scheduling delays.

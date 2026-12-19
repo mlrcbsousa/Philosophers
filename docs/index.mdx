@@ -1,0 +1,48 @@
+---
+title: Forks, deadlines, threads
+description: The dining philosophers in C. One thread per philosopher, one mutex per fork, a monitor for starvation, a log checker, and a visualiser in the browser.
+---
+
+<Hero
+  label="philosophers"
+  title={<>Forks, deadlines,<br />threads.</>}
+  lead="Philosophers sit around a table with one fork between each pair. To eat, a philosopher needs both forks next to them; then they sleep, then they think. If one goes too long without eating, they die. Here each philosopher is a POSIX thread, each fork a mutex taken lowest number first, and the main thread watches for starvation; the program prints every change with a millisecond timestamp."
+  image="assets/visualiser.png"
+  imageAlt="The visualiser: a round table with forks, and a timeline per philosopher of eating, sleeping, thinking and waiting"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/philosophers"
+/>
+
+<Spec items={[["language", "C"], ["threads", "POSIX threads and mutexes"], ["arguments", "philosophers, time_to_die, time_to_eat, time_to_sleep, [meals]"], ["browser", "TypeScript model of the same rules"]]} />
+
+## Quick start
+
+```bash
+git clone https://github.com/mlrcbsousa/philosophers.git && cd philosophers
+make                              # builds philo/philo
+./philo/philo 5 800 200 200       # five philosophers, nobody should die
+./philo/philo 4 310 200 100       # one dies at 311 ms
+make test                         # checks the log of the standard cases
+```
+
+Or [watch a table in the browser](demo/): set the same arguments, press Play, scrub through
+the run.
+
+## What's inside
+
+<Cards>
+  <Card title="Usage" href="./usage">
+    The arguments, the log format, and what each classic case should do.
+  </Card>
+  <Card title="How it works" href="./how-it-works">
+    Threads, fork order, the monitor that spots starvation, and how the run stops.
+  </Card>
+  <Card title="Testing" href="./testing">
+    A checker that reads the log: on-time deaths, no shared forks, meal counts, plus ThreadSanitizer.
+  </Card>
+  <Card title="Visualiser" href="./web">
+    A round table and a timeline, millisecond by millisecond.
+  </Card>
+</Cards>
+
+Personal learning project.

@@ -1,0 +1,31 @@
+---
+title: Development
+description: Make targets, project layout, CI, and how the docs site and the browser visualiser are built and tested.
+---
+
+| Target | What it does |
+|--------|--------------|
+| `make` | `philo/philo` (the program has its own Makefile in `philo/`) |
+| `make test` | `philo/tests/check.py` on the classic cases and bad arguments |
+| `make tsan` | the same checks on a ThreadSanitizer build |
+| `make style` | norminette on `philo/` |
+| `make web` | the visualiser in `web/dist/` |
+| `make docs` | the docs site in `site/`, with the visualiser at `/demo/` |
+| `make docs-serve` | docs with live reload on http://localhost:3000 |
+| `make e2e` | Playwright tests against the built site |
+| `make help` | list the targets |
+
+## Layout
+
+```text
+philo/              the program: philo.c (setup, threads), routine.c (philosopher), lib/ (number check, clock)
+philo/tests/        check.py
+web/                the visualiser: TypeScript model (src/sim.ts), UI, Playwright tests
+docs/, website/     this site (Fumadocs)
+```
+
+## CI
+
+- `.github/workflows/test.yml`: norminette, build, `make test`, `make tsan`.
+- `.github/workflows/pages.yml`: build the docs and the visualiser, run Playwright, deploy to
+  GitHub Pages, then run Playwright against the live site.
