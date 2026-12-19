@@ -31,39 +31,37 @@ typedef enum e_state
 typedef struct s_app	t_app;
 typedef struct s_philo	t_philo;
 
+/* m_meal guards last_meal and times_eaten */
 struct s_philo
 {
 	t_app			*self;
 	int				id;
 	int				times_eaten;
-	long			starttime_eat;
-	pthread_t		*thread;
-	pthread_t		*thread_guard;
-	pthread_mutex_t	*fork_right;
-	pthread_mutex_t	fork_left;
-	pthread_mutex_t	m_times_eaten;
+	long			last_meal;
+	pthread_t		thread;
+	pthread_mutex_t	*fork_first;
+	pthread_mutex_t	*fork_second;
+	pthread_mutex_t	m_meal;
 };
 
-struct s_app {
+/* m_state guards stop and every printf, so nothing prints after a death */
+struct s_app
+{
 	int				count;
 	int				time_to_die;
 	int				time_to_eat;
 	int				time_to_sleep;
 	int				times_must_eat;
-	int				count_philos_already_eaten;
 	long			starttime;
-	t_bool			printstop;
+	t_bool			stop;
 	t_philo			*philo;
-	pthread_mutex_t	m_writer;
-	pthread_mutex_t	m_gameover;
-	pthread_mutex_t	m_death;
-	pthread_mutex_t	m_timenow;
-	pthread_mutex_t	m_printstop;
-	pthread_mutex_t	m_count_philos_already_eaten;
-	pthread_t		times_eaten;
+	pthread_mutex_t	*forks;
+	pthread_mutex_t	m_state;
 };
 
 // Functions
 void	*routine(void *data);
+t_bool	is_stopped(t_app *self);
+void	wait_ms(t_app *self, long ms);
 
 #endif

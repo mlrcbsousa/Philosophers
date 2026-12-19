@@ -17,12 +17,9 @@ INC		= -Iinclude
 OBJ		= ${SRC:.c=.o}
 SRC		= 	philo.c \
 			routine.c \
-			lib/ft_atoi.c \
 			lib/ft_isdigit.c \
 			lib/ft_isnumber_u.c \
-			lib/ft_isspace.c \
-			lib/ft_timenow.c \
-			lib/ft_usleep.c
+			lib/ft_timenow.c
 
 NAME	= philo
 

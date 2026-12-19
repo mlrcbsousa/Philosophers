@@ -19,11 +19,8 @@
 
 # include "ft_boolean.h"
 
-int		ft_atoi(const char *str);
 t_bool	ft_isdigit(int c);
 t_bool	ft_isnumber_u(char *str);
-t_bool	ft_isspace(char c);
 long	ft_timenow(void);
-void	ft_usleep(int ms);
 
 #endif
