@@ -2,7 +2,6 @@
 // (who holds which fork) and a timeline (one lane per philosopher), with the
 // program's log up to the current moment. Playback scrubs through the run.
 import { check, simulate, validate, type Params, type Result, type State } from "./sim";
-import { loadScript } from "./vendor/scene-kit/load";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const SVG = "http://www.w3.org/2000/svg";
@@ -101,41 +100,9 @@ function stateAt(id: number, t: number): State {
   return state;
 }
 
-// ---- 3D table (extra view, loaded on demand) ----------------------------
-type Table3D = { update(v: { n: number; states: string[]; holders: (number | null)[]; now: number }): void; dispose(): void; renderNow(): void; readonly limited: boolean };
-let t3d: Table3D | null = null;
-const viewBtn = $<HTMLButtonElement>("[data-view3d]");
-const canvas3d = $<HTMLElement>("#table3d");
-function forkHolders(states: State[]): (number | null)[] {
-  const n = states.length;
-  return states.map((_, i) => {
-    const k = i + 1, prev = ((i - 1 + n) % n) + 1;
-    return states[i] === "eating" ? k : n > 1 && states[prev - 1] === "eating" ? prev : null;
-  });
-}
-const load3d = () => loadScript("table3d.js");
-async function setView3d(on: boolean) {
-  if (on && !t3d) {
-    viewBtn.disabled = true; viewBtn.textContent = "Loading 3D…";
-    try { await load3d(); } catch { viewBtn.disabled = false; viewBtn.textContent = "3D"; return; }
-    const m = (globalThis as unknown as { philo3d: { mount(c: HTMLElement): Table3D | null } }).philo3d;
-    canvas3d.hidden = false;
-    t3d = m.mount(canvas3d);
-    viewBtn.disabled = false;
-    if (!t3d) { canvas3d.hidden = true; viewBtn.hidden = true; return; }
-  }
-  if (!on && t3d) { t3d.dispose(); t3d = null; }
-  canvas3d.hidden = !on; table.style.display = on ? "none" : "";
-  viewBtn.textContent = on ? "2D" : "3D";
-  viewBtn.setAttribute("aria-pressed", String(on));
-  document.body.dataset.view = on ? "3d" : "2d";
-  drawTable();
-}
-
 function drawTable() {
   const n = params.n, R = 120;
   const states = Array.from({ length: n }, (_, i) => stateAt(i + 1, now));
-  if (t3d) t3d.update({ n, states, holders: forkHolders(states), now });
   seats.forEach((g, i) => { g.querySelector("circle")!.setAttribute("class", `s-${states[i]}`); g.dataset.state = states[i]; });
   // fork k (1-based) lies between philosopher k-1 and k on screen order: philosopher k holds fork k (left) and k%n+1 (right)
   forks.forEach((f, i) => {
@@ -238,11 +205,10 @@ canvas.addEventListener("pointerdown", (e) => {
   draw();
 });
 $("[data-share]").addEventListener("click", () => share(true));
-viewBtn.addEventListener("click", () => void setView3d(!t3d));
 window.addEventListener("resize", () => drawTimeline());
 
 const fromHash = new URLSearchParams(location.hash.slice(1)).get("a")?.split(",").map(Number);
 setInputs(fromHash && fromHash.length >= 4 ? fromHash : [5, 800, 200, 200]);
 load(read() ?? params);
-Object.assign(globalThis, { philo: { simulate, check, validate, load: (a: number[]) => { setInputs(a); const q = read(); if (q) load(q); }, seek: (t: number) => { now = t; draw(); }, view3d: (on: boolean) => setView3d(on), get run() { return run; } } });
+Object.assign(globalThis, { philo: { simulate, check, validate, load: (a: number[]) => { setInputs(a); const q = read(); if (q) load(q); }, seek: (t: number) => { now = t; draw(); }, get run() { return run; } } });
 document.body.dataset.ready = "true";
