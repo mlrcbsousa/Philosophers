@@ -4,7 +4,7 @@ The dining philosophers in C. Philosophers sit around a table with one fork betw
 
 > Personal learning project: threads, mutexes and timing, in C.
 
-**[Watch a table in the browser](https://mlrcbsousa.github.io/philosophers/demo/)** · **[Documentation](https://mlrcbsousa.github.io/philosophers/)**
+**[Watch a table in the browser](https://mlrcbsousa.github.io/Philosophers/demo/)** · **[Documentation](https://mlrcbsousa.github.io/Philosophers/)**
 
 [![Tests](https://github.com/mlrcbsousa/philosophers/actions/workflows/test.yml/badge.svg)](https://github.com/mlrcbsousa/philosophers/actions/workflows/test.yml)
 [![Docs](https://github.com/mlrcbsousa/philosophers/actions/workflows/pages.yml/badge.svg)](https://github.com/mlrcbsousa/philosophers/actions/workflows/pages.yml)
