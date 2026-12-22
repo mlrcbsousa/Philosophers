@@ -1,15 +1,3 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: msousa <msousa@student.42.fr>              +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2021/10/29 15:00:20 by msousa            #+#    #+#              #
-#    Updated: 2022/03/11 01:03:58 by msousa           ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
-
 CFLAGS	= -Wall -Wextra -Werror -pthread
 CC		= gcc
 RM		= rm -f
@@ -31,9 +19,6 @@ ${NAME}:	${OBJ}
 
 all:		${NAME}
 
-style:
-			-norminette $$( find . -type f \( -name "*.c" -or -name "*.h" \) )
-
 test:		${NAME}
 			python3 tests/check.py ./${NAME}
 
@@ -54,4 +39,4 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re style test tsan debug
+.PHONY : 	all clean fclean re test tsan debug
