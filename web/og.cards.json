@@ -1,7 +1,7 @@
 [
   {
     "out": "../docs/assets/og.jpg",
-    "path": "philosophers",
+    "path": "shared-table",
     "title": ["Forks, deadlines,", "threads."],
     "meta": "C · POSIX threads and mutexes · log checker",
     "image": "../docs/assets/visualiser.png",
@@ -9,7 +9,7 @@
   },
   {
     "out": "../docs/assets/og-demo.jpg",
-    "path": "philosophers/demo",
+    "path": "shared-table/demo",
     "title": ["Who eats,", "who starves."],
     "meta": "dining philosophers visualiser · table and timeline",
     "image": "../docs/assets/visualiser.png",

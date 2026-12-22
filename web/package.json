@@ -1,5 +1,5 @@
 {
-  "name": "philosophers-web",
+  "name": "shared-table-web",
   "private": true,
   "type": "module",
   "scripts": {

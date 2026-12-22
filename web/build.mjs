@@ -11,7 +11,7 @@ const sha = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || "unknown";
 const version = git("describe", "--tags", "--always", "--dirty") || sha.slice(0, 7);
 const stamp = { version, sha, built: new Date().toISOString() };
 // Public URL for absolute link-preview URLs (og:image must be absolute).
-const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/philosophers").replace(/\/$/, "");
+const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/shared-table").replace(/\/$/, "");
 
 execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 mkdirSync("dist", { recursive: true });

@@ -4,13 +4,13 @@ description: The dining philosophers in C. One thread per philosopher, one mutex
 ---
 
 <Hero
-  label="philosophers"
+  label="shared-table"
   title={<>Forks, deadlines,<br />threads.</>}
   lead="Philosophers sit around a table with one fork between each pair. To eat, a philosopher needs both forks next to them; then they sleep, then they think. If one goes too long without eating, they die. Here each philosopher is a POSIX thread, each fork a mutex taken lowest number first, and the main thread watches for starvation; the program prints every change with a millisecond timestamp."
   image="assets/visualiser.png"
   imageAlt="The visualiser: a round table with forks, and a timeline per philosopher of eating, sleeping, thinking and waiting"
   demo="demo/"
-  github="https://github.com/mlrcbsousa/philosophers"
+  github="https://github.com/mlrcbsousa/shared-table"
 />
 
 <Spec items={[["language", "C"], ["threads", "POSIX threads and mutexes"], ["arguments", "philosophers, time_to_die, time_to_eat, time_to_sleep, [meals]"], ["browser", "TypeScript model of the same rules"]]} />
@@ -18,7 +18,7 @@ description: The dining philosophers in C. One thread per philosopher, one mutex
 ## Quick start
 
 ```bash
-git clone https://github.com/mlrcbsousa/philosophers.git && cd philosophers
+git clone https://github.com/mlrcbsousa/shared-table.git && cd shared-table
 make                              # builds philo/philo
 ./philo/philo 5 800 200 200       # five philosophers, nobody should die
 ./philo/philo 4 310 200 100       # one dies at 311 ms

@@ -10,9 +10,6 @@ test:		## log checks on the standard cases (philo/tests/check.py)
 tsan:		## the same checks on a ThreadSanitizer build
 			$(MAKE) -C philo tsan
 
-style:		## norminette
-			norminette philo
-
 web:		## the visualiser (web/dist)
 			cd web && npm ci && npm run build
 
@@ -38,4 +35,4 @@ re:			fclean all
 help:		## list targets
 			@grep -E '^[a-z0-9-]+:.*##' Makefile | sed 's/:.*##/\t/' | expand -t 14
 
-.PHONY:		all test tsan style web docs docs-serve e2e clean fclean re help
+.PHONY:		all test tsan web docs docs-serve e2e clean fclean re help
